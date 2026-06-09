@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注册 - 2WikiMultihopQA 知识库系统</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-hero">
+      <div class="brand-mark">DB</div>
+      <h1>创建系统账号</h1>
+      <p>注册信息使用 SQLite 本地保存，知识库数据仍存储在 MongoDB 中。</p>
+      <div class="auth-stats">
+        <span><strong>SQLite</strong> 用户库</span>
+        <span><strong>Flask</strong> Web 服务</span>
+        <span><strong>TF-IDF</strong> 聚类</span>
+      </div>
+    </section>
+    <section class="auth-card">
+      <h2>注册账号</h2>
+      <p>用户名至少 3 位，密码至少 6 位。</p>
+      {% if error %}
+      <div class="form-error">{{ error }}</div>
+      {% endif %}
+      <form method="post" class="auth-form">
+        <label>
+          用户名
+          <input name="username" autocomplete="username" required minlength="3">
+        </label>
+        <label>
+          邮箱
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label>
+          密码
+          <input name="password" type="password" autocomplete="new-password" required minlength="6">
+        </label>
+        <button type="submit" class="primary wide">注册并进入系统</button>
+      </form>
+      <div class="auth-switch">
+        已有账号？<a href="{{ url_for('login') }}">返回登录</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

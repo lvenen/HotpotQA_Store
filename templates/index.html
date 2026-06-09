@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2WikiMultihopQA 知识库系统</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark">QA</div>
+        <div>
+          <strong>Multi-hop QA</strong>
+          <span>Knowledge Base</span>
+        </div>
+      </div>
+      <nav class="side-nav">
+        <a href="#overview" class="active">总览</a>
+        <a href="#search">检索问答</a>
+        <a href="#visual">可视化</a>
+        <a href="#cluster">聚类分析</a>
+      </nav>
+      <div class="side-user">
+        <span>{{ current_user.username if current_user else "user" }}</span>
+        <a href="{{ url_for('logout') }}">退出登录</a>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <h1>2WikiMultihopQA 知识库工作台</h1>
+          <p>完整导入 dev / test / train，基于 MongoDB 的多跳查询、检索、聚类与图表分析。</p>
+        </div>
+        <div class="status ok" id="status">MongoDB 连接中</div>
+      </header>
+
+      <section id="overview" class="metric-grid">
+        <article class="metric hero-metric">
+          <span>MongoDB 文档总数</span>
+          <strong id="totalDocs">0</strong>
+          <em>全量 parquet 已入库</em>
+        </article>
+        <article class="metric">
+          <span>数据集划分</span>
+          <strong id="splitCount">0</strong>
+          <em>train / dev / test</em>
+        </article>
+        <article class="metric">
+          <span>问题类型</span>
+          <strong id="typeCount">0</strong>
+          <em>支持多类型筛选</em>
+        </article>
+        <article class="metric">
+          <span>当前用户</span>
+          <strong>{{ current_user.username if current_user else "guest" }}</strong>
+          <em>SQLite 认证</em>
+        </article>
+      </section>
+
+      <section id="search" class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>智能检索与多跳问答</h2>
+            <p>MongoDB text index 检索 question、answer、context，并返回候选证据链。</p>
+          </div>
+          <button id="refreshStats" class="ghost">刷新数据</button>
+        </div>
+        <form id="searchForm" class="toolbar">
+          <input id="queryInput" type="search" placeholder="输入问题、实体、答案关键词" value="Who is the mother of the director of Polish-Russian War">
+          <select id="splitFilter" aria-label="选择数据集">
+            <option value="">全部数据</option>
+            <option value="train">train</option>
+            <option value="dev">dev</option>
+            <option value="test">test</option>
+          </select>
+          <select id="typeFilter" aria-label="选择问题类型">
+            <option value="">全部类型</option>
+            <option value="compositional">compositional</option>
+            <option value="comparison">comparison</option>
+            <option value="inference">inference</option>
+            <option value="bridge_comparison">bridge_comparison</option>
+          </select>
+          <button type="submit" class="primary">全文检索</button>
+          <button type="button" id="askButton" class="success">多跳查询</button>
+        </form>
+        <div id="answerBox" class="answer-box hidden"></div>
+        <div class="content-grid">
+          <div>
+            <div class="section-heading">
+              <h3>检索结果</h3>
+              <span id="resultCount">0 条</span>
+            </div>
+            <div id="results" class="result-list"></div>
+          </div>
+          <aside>
+            <div class="section-heading">
+              <h3>问题详情与证据链</h3>
+            </div>
+            <div id="detail" class="detail-box">选择一条结果查看上下文和证据链。</div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="visual" class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>ECharts 数据可视化</h2>
+            <p>从数据规模、类型分布、跳数结构、答案长度和上下文实体数多个角度分析知识库。</p>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <div class="chart-card large"><div id="splitChart" class="chart"></div></div>
+          <div class="chart-card large"><div id="typeChart" class="chart"></div></div>
+          <div class="chart-card"><div id="hopChart" class="chart"></div></div>
+          <div class="chart-card"><div id="answerChart" class="chart"></div></div>
+          <div class="chart-card"><div id="entityChart" class="chart"></div></div>
+          <div class="chart-card"><div id="matrixChart" class="chart"></div></div>
+        </div>
+      </section>
+
+      <section id="cluster" class="panel">
+        <div class="panel-title">
+          <div>
+            <h2>聚类分析</h2>
+            <p>随机抽样问题文本，使用 TF-IDF + KMeans 聚类，并用 ECharts 散点图展示二维降维结果。</p>
+          </div>
+          <button id="loadClusters" class="primary">生成聚类图</button>
+        </div>
+        <div class="cluster-layout">
+          <div class="chart-card cluster-card"><div id="clusterChart" class="chart"></div></div>
+          <div id="clusterLegend" class="cluster-summary">点击生成聚类图。</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
